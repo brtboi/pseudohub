@@ -60,3 +60,44 @@ def test_resolve_nonexistent_combo_suggests_close_matches():
         provider._resolve_spec("paw", "sr", "pw", "stringent", "11", "Fe")
     assert excinfo.value.suggestions  # nonempty
     assert any("paw-sr-11" in s for s in excinfo.value.suggestions)
+
+
+def test_get_pseudo_output_to_directory(tmp_path, monkeypatch):
+    # fake the network layer: pretend the download produced a small gz'd
+    # file, and let the real gunzip() run on it.
+    import gzip
+
+    fake_gz = tmp_path / "cache" / "Si.upf.gz"
+    fake_gz.parent.mkdir(parents=True)
+    with gzip.open(fake_gz, "wb") as f:
+        f.write(b"fake pseudopotential contents")
+
+    monkeypatch.setattr(
+        "pseudohub.providers.pseudodojo.cached_download", lambda *a, **kw: fake_gz
+    )
+
+    out_dir = tmp_path / "workdir"
+    out_dir.mkdir()
+    result = provider.get_pseudo("Si", output=out_dir)
+
+    assert result == out_dir / "Si.upf"
+    assert result.read_bytes() == b"fake pseudopotential contents"
+
+
+def test_get_pseudo_output_to_explicit_filename(tmp_path, monkeypatch):
+    import gzip
+
+    fake_gz = tmp_path / "cache" / "Si.upf.gz"
+    fake_gz.parent.mkdir(parents=True)
+    with gzip.open(fake_gz, "wb") as f:
+        f.write(b"fake pseudopotential contents")
+
+    monkeypatch.setattr(
+        "pseudohub.providers.pseudodojo.cached_download", lambda *a, **kw: fake_gz
+    )
+
+    target = tmp_path / "workdir" / "renamed.upf"
+    result = provider.get_pseudo("Si", output=target)
+
+    assert result == target
+    assert result.read_bytes() == b"fake pseudopotential contents"

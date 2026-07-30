@@ -2,9 +2,7 @@
 from __future__ import annotations
 
 import argparse
-import shutil
 import sys
-from pathlib import Path
 
 from . import get_hints, get_pseudo, get_pseudo_table
 from .exceptions import InvalidParameterError, PseudoHubError
@@ -27,7 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--version", default=None, help="e.g. 04, 05, 11, or 04-3plus (lanthanides only)")
     g.add_argument("--format", default="upf", choices=["upf", "psp8", "xml", "psml", "djrepo"])
     g.add_argument("--no-extract", action="store_true", help="keep the raw .gz instead of decompressing")
-    g.add_argument("-o", "--output", default=None, help="copy the result to this path")
+    g.add_argument("-o", "--output", default=None, help="copy the result here (a directory, or a full file path e.g. Si.upf)")
 
     t = sub.add_parser("table", help="fetch a full table archive covering every element")
     t.add_argument("--kind", choices=["nc", "paw"], default="nc")
@@ -70,11 +68,9 @@ def main(argv: list[str] | None = None) -> None:
                 version=args.version,
                 format=args.format,
                 extract=not args.no_extract,
+                output=args.output,
                 **common,
             )
-            if args.output:
-                shutil.copy(path, args.output)
-                path = Path(args.output)
             print(path)
 
         elif args.command == "table":

@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import difflib
 import json
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Union
 
 from ..cache import cached_download, gunzip, untar
 from ..elements import is_lanthanide, normalize_element
@@ -178,11 +179,19 @@ class PseudoDojoProvider(Provider):
         cache_dir=None,
         extract: bool = True,
         force: bool = False,
+        output: Optional[Union[str, Path]] = None,
     ) -> Path:
         """Fetch a single pseudopotential file for one element.
 
-        Returns the local path to the file (decompressed, unless
-        extract=False, in which case the raw .gz is returned).
+        The file is always downloaded into the cache first (so repeat
+        calls stay cheap even if you also pass `output=`). If `output`
+        is given, the file is additionally copied there and that path is
+        returned; otherwise the cached path is returned.
+
+        `output` may be an existing directory (the original filename is
+        kept) or a full file path (e.g. "Si.upf" to rename on the way
+        out). A directory that doesn't exist yet must end with "/" (or
+        os.sep) to be recognized as a directory rather than a filename.
         """
         symbol = normalize_element(element)
         _check_choice(format, VALID_FORMATS, "format")
@@ -190,7 +199,20 @@ class PseudoDojoProvider(Provider):
 
         url = f"{BASE_URL}/pseudos/{spec.param_string}/{symbol}.{format}.gz"
         gz_path = cached_download(url, cache=cache, cache_dir=cache_dir, force=force)
-        return gunzip(gz_path, force=force) if extract else gz_path
+        result_path = gunzip(gz_path, force=force) if extract else gz_path
+
+        if output is not None:
+            output = Path(output)
+            if output.is_dir() or str(output).endswith(("/", "\\")):
+                output.mkdir(parents=True, exist_ok=True)
+                dest = output / result_path.name
+            else:
+                output.parent.mkdir(parents=True, exist_ok=True)
+                dest = output
+            shutil.copy2(result_path, dest)
+            return dest
+
+        return result_path
 
     def get_table(
         self,

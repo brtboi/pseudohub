@@ -25,7 +25,8 @@ def get_pseudo(element, provider: str = "pseudo-dojo", **kwargs) -> Path:
     Pseudo-Dojo-specific kwargs: kind="nc"/"paw", relativity="sr"/"fr",
     generator="pbe"/"pbesol"/"lda"/"pw", accuracy="standard"/"stringent",
     version=None (auto-picks newest), format="upf"/"psp8"/"xml"/"psml"/
-    "djrepo", extract=True.
+    "djrepo", extract=True, output=None (a directory or file path to also
+    copy the result to, e.g. output="." or output="Si.upf").
 
     Passing a kwarg a provider doesn't support raises a normal TypeError
     (parameters are never silently ignored across providers).

@@ -23,6 +23,11 @@ path = get_pseudo(
     format="psp8", cache_dir="/scratch/me/pseudos",
 )
 
+# also save (not just cache) a copy somewhere specific -- a directory
+# keeps the original filename, a full path lets you rename
+get_pseudo("Si", output=".")           # ./Si.upf
+get_pseudo("Si", output="Si.upf")      # explicit filename, any directory
+
 # recommended plane-wave energy cutoff (Ha)
 hints = get_hints("Si", level="high")
 print(hints["ecut"])
