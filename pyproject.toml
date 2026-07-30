@@ -1,0 +1,23 @@
+[project]
+name = "pseudohub"
+version = "0.1.0"
+description = "Fetch pseudopotential files from Pseudo-Dojo (and, eventually, other providers)."
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.28",
+    "platformdirs>=3.0",
+]
+
+[project.scripts]
+pseudohub = "pseudohub.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=7.0", "pytest-mock>=3.10"]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["pseudohub*"]
